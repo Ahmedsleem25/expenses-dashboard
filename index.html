@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ar">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>إدخال وتحليل بيانات المصروفات والرواتب - الرياض و القاهرة</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: Inter, system-ui, sans-serif;
+      direction: rtl;
+      padding: 18px;
+اريد ان اضف هذا الموقع مع امكانيه اضافته علي جيتهاب او ورد برس 
+      background: #f7f7fb;
+      color: #111;
+      height: 100%;
+      margin: 0;
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+    .card {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+    h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: #34495e;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .table-container {
+      overflow-x: auto;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    td[contenteditable="true"]:hover {
+      background: #fff3cd;
+    }
+    .total-column {
+      background: #f8f9fa !important;
+      font-weight: bold;
+    }
+    .btn {
+      background: #3498db;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    .btn:hover {
+      background: #2980b9;
+    }
+    .btn.success {
+      background: #27ae60;
+    }
+    .btn.success:hover {
+      background: #229954;
+    }
+    .btn.danger {
+      background: #e74c3c;
+    }
+    .btn.danger:hover {
+      background: #c0392b;
+    }
+    input, select {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 500;
+      color: #555;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .grow {
+      flex: 1;
+      min-width: 150px;
+    }
+    .chart-wrap {
+      width: 100%;
+      max-width: 900px;
+      margin: 20px 0;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .summary-card {
+      background: #ecf0f1;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .summary-card h4 {
+      margin: 0 0 8px 0;
+      color: #2c3e50;
+    }
+    .summary-card .amount {
+      font-size: 18px;
+      font-weight: bold;
+      color: #27ae60;
+    }
+    [contenteditable] {
+      background: #fff3cd;
+      cursor: text;
+    }
+    [contenteditable]:focus {
+      outline: 2px solid #3498db;
+      background: white;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #7f8c8d;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main>
+   <div style="text-align: center; margin-bottom: 20px;">
+    <div style="color: #2c3e50; font-size: 18px; font-weight: bold; margin-bottom: 8px;">
+     🏢 شركة الرنين الرقمي لتقنية المعلومات
+    </div>
+    <h1 id="systemTitle">📊 نظام إدخال وتحليل بيانات المصروفات والرواتب - فرع الرياض والقاهرة</h1>
+    <div style="color: #7f8c8d; font-size: 12px; margin-top: 8px;">
+     👨‍💻 تطوير: ENG Ahmed SAlEEM
+    </div>
+   </div>
+   <div class="card">
+    <h3>➕ إدخال بيانات جديدة</h3>
+    <div class="row">
+     <div class="grow"><label>🏢 الفرع</label> <select id="branch"> <option value="الرياض" id="riyadhOption">🇸🇦 الرياض</option> <option value="القاهرة" id="cairoOption">🇪🇬 القاهرة</option> </select>
+     </div>
+     <div class="grow"><label>📅 التاريخ</label> <select id="dateMode" onchange="toggleDateMode()"> <option value="single">شهر واحد</option> <option value="range">من شهر إلى نهاية السنة</option> <option value="multiple">أشهر متعددة</option> </select> <input type="month" id="date" style="margin-top: 8px;"> <input type="month" id="endDate" placeholder="إلى شهر" style="display: none; margin-top: 8px;">
+      <div id="monthsContainer" style="display: none; margin-top: 8px; max-height: 150px; overflow-y: auto; border: 1px solid #ccc; border-radius: 6px; padding: 8px;">
+       <div style="margin-bottom: 8px; font-weight: bold;">
+        اختر الأشهر:
+       </div>
+       <div id="monthCheckboxes"></div>
+      </div>
+     </div>
+     <div class="grow"><label>📋 التصنيف</label> <select id="category" onchange="toggleSubCategory()"> <option value="مصروفات">💸 مصروفات</option> <option value="رواتب">💰 رواتب</option> </select>
+     </div>
+     <div class="grow"><label id="subCategoryLabel">🏷️ نوع المصروف</label> <select id="subCategory" onchange="toggleCustomInput()"> <option value="إيجار">إيجار</option> <option value="كهرباء">كهرباء</option> <option value="مياه">مياه</option> <option value="إنترنت">إنترنت</option> <option value="صيانة">صيانة</option> <option value="مواد مكتبية">مواد مكتبية</option> <option value="وقود">وقود</option> <option value="أخرى">أخرى</option> <option value="مخصص">إضافة جديد...</option> </select> <input type="text" id="customSubCategory" placeholder="اكتب النوع الجديد..." style="display: none; margin-top: 8px;">
+     </div>
+     <div class="grow"><label>💵 المبلغ</label> <input type="number" id="amount" placeholder="0" min="0" step="0.01">
+     </div>
+    </div><button class="btn success" id="addBtn">✅ إضافة البيانات</button>
+   </div>
+   <div class="card">
+    <h3>📊 البيانات المدخلة</h3>
+    <div style="margin-bottom: 16px;"><button class="btn" id="showExpensesBtn" onclick="showCategory('مصروفات')">💸 عرض المصروفات</button> <button class="btn" id="showSalariesBtn" onclick="showCategory('رواتب')" style="margin-left: 8px;">💰 عرض الرواتب</button> <button class="btn" id="showAllBtn" onclick="showCategory('الكل')" style="margin-left: 8px;">📋 عرض الكل</button>
+    </div>
+    <div id="tableContainer" class="table-container">
+     <table id="dataTable">
+      <thead>
+       <tr>
+        <th>🏢 الفرع</th>
+        <th>📅 الشهر</th>
+        <th>📋 التصنيف</th>
+        <th>🏷️ التفاصيل</th>
+        <th>💵 المبلغ</th>
+        <th>💱 العملة</th>
+        <th>⚙️ إجراءات</th>
+       </tr>
+      </thead>
+      <tbody></tbody>
+     </table>
+     <div id="emptyState" class="empty-state">
+      <p>لا توجد بيانات مدخلة بعد</p>
+      <p>استخدم النموذج أعلاه لإضافة البيانات</p>
+     </div>
+    </div>
+   </div>
+   <div class="card">
+    <h3>📈 التحليل الشهري والسنوي</h3>
+    <div id="summary" class="summary-grid"></div>
+    <div class="chart-wrap">
+     <canvas id="chart"></canvas>
+    </div><button class="btn" id="pdfBtn">📄 تصدير التقرير إلى PDF</button>
+   </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const exchangeRate = 3.75; // 1 USD = 3.75 SAR
+    let data = [];
+    let chart = null;
+
+    const defaultConfig = {
+      system_title: "نظام إدخال وتحليل بيانات المصروفات والرواتب - فرع الرياض والقاهرة",
+      riyadh_branch: "الرياض",
+      cairo_branch: "القاهرة"
+    };
+
+    const tbody = document.querySelector('#dataTable tbody');
+    const emptyState = document.getElementById('emptyState');
+    const tableElement = document.getElementById('dataTable');
+
+    // Set current month as default
+    document.getElementById('date').value = new Date().toISOString().slice(0, 7);
+
+    // Store custom options
+    let customExpenseTypes = [];
+    let customJobPositions = [];
+    let currentFilter = 'الكل';
+
+    function toggleSubCategory() {
+      const category = document.getElementById('category').value;
+      const subCategoryLabel = document.getElementById('subCategoryLabel');
+      const subCategory = document.getElementById('subCategory');
+      const customInput = document.getElementById('customSubCategory');
+      
+      // Hide custom input when switching categories
+      customInput.style.display = 'none';
+      customInput.value = '';
+      
+      if (category === 'رواتب') {
+        subCategoryLabel.textContent = '👤 المنصب/الوظيفة';
+        let jobOptions = `
+          <option value="مدير عام">👔 مدير عام</option>
+          <option value="مدير فرع">🏢 مدير فرع</option>
+          <option value="محاسب">🧮 محاسب</option>
+          <option value="موظف مبيعات">🛒 موظف مبيعات</option>
+          <option value="موظف خدمة عملاء">📞 موظف خدمة عملاء</option>
+          <option value="سكرتير">📋 سكرتير</option>
+          <option value="مهندس">⚙️ مهندس</option>
+          <option value="فني">🔧 فني</option>
+          <option value="عامل">👷 عامل</option>
+          <option value="حارس أمن">🛡️ حارس أمن</option>
+          <option value="سائق">🚗 سائق</option>
+          <option value="منظف">🧹 منظف</option>
+        `;
+        
+        // Add custom job positions
+        customJobPositions.forEach(position => {
+          jobOptions += `<option value="${position}">${position}</option>`;
+        });
+        
+        jobOptions += `<option value="مخصص">إضافة منصب جديد...</option>`;
+        subCategory.innerHTML = jobOptions;
+      } else {
+        subCategoryLabel.textContent = '🏷️ نوع المصروف';
+        let expenseOptions = `
+          <option value="إيجار">🏠 إيجار</option>
+          <option value="كهرباء">⚡ كهرباء</option>
+          <option value="مياه">💧 مياه</option>
+          <option value="إنترنت">🌐 إنترنت</option>
+          <option value="صيانة">🔧 صيانة</option>
+          <option value="مواد مكتبية">📝 مواد مكتبية</option>
+          <option value="وقود">⛽ وقود</option>
+          <option value="تسويق">📢 تسويق</option>
+          <option value="سفر وانتقالات">✈️ سفر وانتقالات</option>
+          <option value="اجتماعات وضيافة">☕ اجتماعات وضيافة</option>
+          <option value="تدريب">🎓 تدريب</option>
+          <option value="أخرى">📦 أخرى</option>
+        `;
+        
+        // Add custom expense types
+        customExpenseTypes.forEach(type => {
+          expenseOptions += `<option value="${type}">${type}</option>`;
+        });
+        
+        expenseOptions += `<option value="مخصص">إضافة نوع جديد...</option>`;
+        subCategory.innerHTML = expenseOptions;
+      }
+    }
+
+    function toggleCustomInput() {
+      const subCategory = document.getElementById('subCategory');
+      const customInput = document.getElementById('customSubCategory');
+      
+      if (subCategory.value === 'مخصص') {
+        customInput.style.display = 'block';
+        customInput.focus();
+      } else {
+        customInput.style.display = 'none';
+        customInput.value = '';
+      }
+    }
+
+    function toggleDateMode() {
+      const dateMode = document.getElementById('dateMode').value;
+      const singleDate = document.getElementById('date');
+      const endDate = document.getElementById('endDate');
+      const monthsContainer = document.getElementById('monthsContainer');
+      
+      // Hide all inputs first
+      singleDate.style.display = 'block';
+      endDate.style.display = 'none';
+      monthsContainer.style.display = 'none';
+      
+      if (dateMode === 'range') {
+        endDate.style.display = 'block';
+        endDate.placeholder = 'إلى شهر (اختياري - افتراضي: نهاية السنة)';
+      } else if (dateMode === 'multiple') {
+        singleDate.style.display = 'none';
+        monthsContainer.style.display = 'block';
+        generateMonthCheckboxes();
+      }
+    }
+
+    function generateMonthCheckboxes() {
+      const container = document.getElementById('monthCheckboxes');
+      const currentYear = new Date().getFullYear();
+      const monthNames = [
+        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+      ];
+      
+      let html = '';
+      for (let year = currentYear; year <= currentYear + 2; year++) {
+        html += `<div style="font-weight: bold; margin: 8px 0; color: #2c3e50;">${year}</div>`;
+        for (let month = 0; month < 12; month++) {
+          const value = `${year}-${String(month + 1).padStart(2, '0')}`;
+          html += `
+            <label style="display: block; margin: 4px 0; cursor: pointer;">
+              <input type="checkbox" value="${value}" style="margin-left: 8px;">
+              ${monthNames[month]} ${year}
+            </label>
+          `;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    function getSelectedDates() {
+      const dateMode = document.getElementById('dateMode').value;
+      const singleDate = document.getElementById('date').value;
+      const endDate = document.getElementById('endDate').value;
+      
+      if (dateMode === 'single') {
+        return singleDate ? [singleDate] : [];
+      } else if (dateMode === 'range') {
+        if (!singleDate) return [];
+        
+        const startDate = new Date(singleDate + '-01');
+        const endYear = endDate ? new Date(endDate + '-01').getFullYear() : startDate.getFullYear();
+        const endMonth = endDate ? new Date(endDate + '-01').getMonth() : 11; // December
+        
+        const dates = [];
+        let currentDate = new Date(startDate);
+        
+        while (currentDate.getFullYear() < endYear || 
+               (currentDate.getFullYear() === endYear && currentDate.getMonth() <= endMonth)) {
+          const year = currentDate.getFullYear();
+          const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+          dates.push(`${year}-${month}`);
+          currentDate.setMonth(currentDate.getMonth() + 1);
+        }
+        
+        return dates;
+      } else if (dateMode === 'multiple') {
+        const checkboxes = document.querySelectorAll('#monthCheckboxes input[type="checkbox"]:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+      }
+      
+      return [];
+    }
+
+    function showCategory(category) {
+      currentFilter = category;
+      
+      // Update button styles
+      document.getElementById('showExpensesBtn').style.background = category === 'مصروفات' ? '#27ae60' : '#3498db';
+      document.getElementById('showSalariesBtn').style.background = category === 'رواتب' ? '#27ae60' : '#3498db';
+      document.getElementById('showAllBtn').style.background = category === 'الكل' ? '#27ae60' : '#3498db';
+      
+      render();
+    }
+
+    function render() {
+      tbody.innerHTML = '';
+      
+      // Filter data based on current filter
+      const filteredData = data.filter(record => {
+        if (currentFilter === 'الكل') return true;
+        return record.category === currentFilter;
+      });
+      
+      if (filteredData.length === 0) {
+        emptyState.style.display = 'block';
+        tableElement.style.display = 'none';
+        if (data.length > 0 && currentFilter !== 'الكل') {
+          emptyState.innerHTML = `<p>لا توجد بيانات ${currentFilter} مدخلة</p><p>جرب تغيير الفلتر أو إضافة بيانات جديدة</p>`;
+        } else {
+          emptyState.innerHTML = '<p>لا توجد بيانات مدخلة بعد</p><p>استخدم النموذج أعلاه لإضافة البيانات</p>';
+        }
+      } else {
+        emptyState.style.display = 'none';
+        tableElement.style.display = 'table';
+        
+        // Group data by branch, category, and subcategory
+        const groupedData = {};
+        filteredData.forEach(record => {
+          const key = `${record.branch}-${record.category}-${record.subCategory}`;
+          if (!groupedData[key]) {
+            groupedData[key] = {
+              branch: record.branch,
+              category: record.category,
+              subCategory: record.subCategory,
+              currency: record.currency,
+              months: {},
+              total: 0
+            };
+          }
+          groupedData[key].months[record.date] = record.amount;
+          groupedData[key].total += record.amount;
+        });
+        
+        // Get all unique months from the data
+        const allMonths = [...new Set(filteredData.map(record => record.date))].sort();
+        
+        // Update table header to show months
+        updateTableHeader(allMonths);
+        
+        // Render grouped rows
+        Object.values(groupedData).forEach((group) => {
+          const tr = document.createElement('tr');
+          let monthCells = '';
+          
+          allMonths.forEach(month => {
+            const amount = group.months[month] || 0;
+            monthCells += `<td contenteditable="true" onblur="updateGroupAmount('${group.branch}', '${group.category}', '${group.subCategory}', '${month}', this.innerText)" onkeydown="handleEnter(event, null, this)">${amount > 0 ? amount.toLocaleString('ar-SA', {minimumFractionDigits: 2}) : '-'}</td>`;
+          });
+          
+          tr.innerHTML = `
+            <td style="font-weight: bold; background: #f1f3f4;">${group.branch}</td>
+            <td style="font-weight: bold; background: #f1f3f4;">${group.category}</td>
+            <td style="font-weight: bold; background: #f1f3f4;">${group.subCategory}</td>
+            ${monthCells}
+            <td class="total-column">${group.total.toLocaleString('ar-SA', {minimumFractionDigits: 2})}</td>
+            <td style="background: #f1f3f4;">${group.currency}</td>
+            <td style="background: #f1f3f4;"><button class='btn danger' onclick='deleteGroup("${group.branch}", "${group.category}", "${group.subCategory}")' style="font-size: 10px; padding: 4px 8px;">🗑️ حذف</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+      
+      updateAnalysis();
+    }
+
+    function updateTableHeader(months) {
+      const thead = document.querySelector('#dataTable thead tr');
+      let monthHeaders = '';
+      months.forEach(month => {
+        monthHeaders += `<th>${formatMonth(month)}</th>`;
+      });
+      
+      thead.innerHTML = `
+        <th>🏢 الفرع</th>
+        <th>📋 التصنيف</th>
+        <th>🏷️ التفاصيل</th>
+        ${monthHeaders}
+        <th>💰 الإجمالي</th>
+        <th>💱 العملة</th>
+        <th>⚙️ إجراءات</th>
+      `;
+    }
+
+    function updateGroupAmount(branch, category, subCategory, month, value) {
+      const numValue = parseFloat(value.replace(/[^\d.-]/g, '')) || 0;
+      
+      // Find existing record or create new one
+      const existingIndex = data.findIndex(record => 
+        record.branch === branch && 
+        record.category === category && 
+        record.subCategory === subCategory && 
+        record.date === month
+      );
+      
+      if (existingIndex >= 0) {
+        if (numValue > 0) {
+          data[existingIndex].amount = numValue;
+        } else {
+          // Remove record if amount is 0
+          data.splice(existingIndex, 1);
+        }
+      } else if (numValue > 0) {
+        // Add new record
+        const currency = branch === 'الرياض' ? 'SAR' : 'USD';
+        data.push({
+          branch,
+          date: month,
+          category,
+          subCategory,
+          amount: numValue,
+          currency
+        });
+      }
+      
+      render();
+    }
+
+    function deleteGroup(branch, category, subCategory) {
+      // Remove all records for this group
+      data = data.filter(record => 
+        !(record.branch === branch && 
+          record.category === category && 
+          record.subCategory === subCategory)
+      );
+      render();
+    }
+
+    function formatMonth(dateStr) {
+      const [year, month] = dateStr.split('-');
+      const monthNames = [
+        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+      ];
+      return `${monthNames[parseInt(month) - 1]} ${year}`;
+    }
+
+    function handleEnter(event, index, element) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        element.blur();
+      }
+    }
+
+    function updateAmount(index, value) {
+      const numValue = parseFloat(value.replace(/[^\d.-]/g, '')) || 0;
+      data[index].amount = numValue;
+      render();
+    }
+
+    function deleteRecord(index) {
+      data.splice(index, 1);
+      render();
+    }
+
+    document.getElementById('addBtn').onclick = () => {
+      const branch = document.getElementById('branch').value;
+      const selectedDates = getSelectedDates();
+      const category = document.getElementById('category').value;
+      const subCategorySelect = document.getElementById('subCategory');
+      const customInput = document.getElementById('customSubCategory');
+      let subCategory = subCategorySelect.value;
+      const amount = parseFloat(document.getElementById('amount').value) || 0;
+      
+      if (selectedDates.length === 0) {
+        showMessage('يرجى اختيار التاريخ', 'error');
+        return;
+      }
+      
+      if (amount <= 0) {
+        showMessage('يرجى إدخال مبلغ صحيح', 'error');
+        return;
+      }
+      
+      // Handle custom input
+      if (subCategory === 'مخصص') {
+        const customValue = customInput.value.trim();
+        if (!customValue) {
+          showMessage('يرجى إدخال النوع المخصص', 'error');
+          return;
+        }
+        
+        subCategory = customValue;
+        
+        // Add to appropriate custom array
+        if (category === 'رواتب') {
+          if (!customJobPositions.includes(customValue)) {
+            customJobPositions.push(customValue);
+          }
+        } else {
+          if (!customExpenseTypes.includes(customValue)) {
+            customExpenseTypes.push(customValue);
+          }
+        }
+        
+        // Refresh the dropdown to include the new option
+        toggleSubCategory();
+        
+        // Select the newly added option
+        subCategorySelect.value = customValue;
+        customInput.style.display = 'none';
+        customInput.value = '';
+      }
+      
+      const currency = branch === 'الرياض' ? 'SAR' : 'USD';
+      
+      // Add record for each selected date
+      selectedDates.forEach(date => {
+        data.push({
+          branch,
+          date,
+          category,
+          subCategory,
+          amount,
+          currency
+        });
+      });
+      
+      // Clear form
+      document.getElementById('amount').value = '';
+      
+      // Clear multiple date selections
+      const dateMode = document.getElementById('dateMode').value;
+      if (dateMode === 'multiple') {
+        const checkboxes = document.querySelectorAll('#monthCheckboxes input[type="checkbox"]');
+        checkboxes.forEach(cb => cb.checked = false);
+      }
+      
+      render();
+      const dateCount = selectedDates.length;
+      showMessage(`تم إضافة البيانات بنجاح لـ ${dateCount} ${dateCount === 1 ? 'شهر' : 'شهر'}`, 'success');
+    };
+
+    function showMessage(text, type) {
+      const existingMessage = document.querySelector('.message');
+      if (existingMessage) {
+        existingMessage.remove();
+      }
+      
+      const message = document.createElement('div');
+      message.className = 'message';
+      message.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        border-radius: 6px;
+        color: white;
+        font-weight: 500;
+        z-index: 1000;
+        background: ${type === 'success' ? '#27ae60' : '#e74c3c'};
+      `;
+      message.textContent = text;
+      document.body.appendChild(message);
+      
+      setTimeout(() => {
+        message.remove();
+      }, 3000);
+    }
+
+    function updateAnalysis() {
+      const summary = document.getElementById('summary');
+      
+      if (data.length === 0) {
+        summary.innerHTML = '<div class="empty-state"><p>لا توجد بيانات للتحليل</p></div>';
+        if (chart) {
+          chart.destroy();
+          chart = null;
+        }
+        return;
+      }
+      
+      // Calculate totals
+      let totals = {
+        riyadh: { expenses: 0, salaries: 0 },
+        cairo: { expenses: 0, salaries: 0 }
+      };
+      
+      let monthlyData = {};
+      
+      data.forEach(record => {
+        const branchKey = record.branch === 'الرياض' ? 'riyadh' : 'cairo';
+        const categoryKey = record.category === 'مصروفات' ? 'expenses' : 'salaries';
+        
+        // Convert to SAR for unified calculation
+        const amountInSAR = record.currency === 'SAR' ? record.amount : record.amount * exchangeRate;
+        
+        totals[branchKey][categoryKey] += amountInSAR;
+        
+        // Monthly breakdown with separate tracking for expenses and salaries
+        if (!monthlyData[record.date]) {
+          monthlyData[record.date] = { 
+            riyadh: { expenses: 0, salaries: 0 }, 
+            cairo: { expenses: 0, salaries: 0 } 
+          };
+        }
+        monthlyData[record.date][branchKey][categoryKey] += amountInSAR;
+      });
+      
+      // Display summary based on current filter
+      let summaryHTML = '';
+      
+      if (currentFilter === 'الكل' || currentFilter === 'مصروفات') {
+        summaryHTML += `
+          <div class="summary-card">
+            <h4>إجمالي مصروفات الرياض</h4>
+            <div class="amount">${totals.riyadh.expenses.toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+          <div class="summary-card">
+            <h4>إجمالي مصروفات القاهرة</h4>
+            <div class="amount">${totals.cairo.expenses.toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+        `;
+      }
+      
+      if (currentFilter === 'الكل' || currentFilter === 'رواتب') {
+        summaryHTML += `
+          <div class="summary-card">
+            <h4>إجمالي رواتب الرياض</h4>
+            <div class="amount">${totals.riyadh.salaries.toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+          <div class="summary-card">
+            <h4>إجمالي رواتب القاهرة</h4>
+            <div class="amount">${totals.cairo.salaries.toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+        `;
+      }
+      
+      if (currentFilter === 'الكل') {
+        summaryHTML += `
+          <div class="summary-card">
+            <h4>إجمالي الرياض</h4>
+            <div class="amount">${(totals.riyadh.expenses + totals.riyadh.salaries).toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+          <div class="summary-card">
+            <h4>إجمالي القاهرة</h4>
+            <div class="amount">${(totals.cairo.expenses + totals.cairo.salaries).toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+          <div class="summary-card" style="grid-column: 1 / -1; background: #d5e8d4;">
+            <h4>الإجمالي العام</h4>
+            <div class="amount" style="font-size: 24px;">${(totals.riyadh.expenses + totals.riyadh.salaries + totals.cairo.expenses + totals.cairo.salaries).toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+        `;
+      } else if (currentFilter === 'مصروفات') {
+        summaryHTML += `
+          <div class="summary-card" style="grid-column: 1 / -1; background: #ffeaa7;">
+            <h4>إجمالي المصروفات</h4>
+            <div class="amount" style="font-size: 24px;">${(totals.riyadh.expenses + totals.cairo.expenses).toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+        `;
+      } else if (currentFilter === 'رواتب') {
+        summaryHTML += `
+          <div class="summary-card" style="grid-column: 1 / -1; background: #a8e6cf;">
+            <h4>إجمالي الرواتب</h4>
+            <div class="amount" style="font-size: 24px;">${(totals.riyadh.salaries + totals.cairo.salaries).toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال</div>
+          </div>
+        `;
+      }
+      
+      summary.innerHTML = summaryHTML;
+      
+      // Update chart
+      updateChart(monthlyData, totals);
+    }
+
+    function updateChart(monthlyData, totals) {
+      const ctx = document.getElementById('chart').getContext('2d');
+      
+      if (chart) {
+        chart.destroy();
+      }
+      
+      const months = Object.keys(monthlyData).sort();
+      
+      let datasets = [];
+      let chartTitle = '';
+      
+      if (currentFilter === 'الكل') {
+        // Show all categories with different colors
+        const riyadhExpenses = months.map(month => monthlyData[month].riyadh.expenses);
+        const riyadhSalaries = months.map(month => monthlyData[month].riyadh.salaries);
+        const cairoExpenses = months.map(month => monthlyData[month].cairo.expenses);
+        const cairoSalaries = months.map(month => monthlyData[month].cairo.salaries);
+        
+        datasets = [
+          {
+            label: 'مصروفات الرياض',
+            data: riyadhExpenses,
+            backgroundColor: '#3498db',
+            borderColor: '#2980b9',
+            borderWidth: 1
+          },
+          {
+            label: 'رواتب الرياض',
+            data: riyadhSalaries,
+            backgroundColor: '#27ae60',
+            borderColor: '#229954',
+            borderWidth: 1
+          },
+          {
+            label: 'مصروفات القاهرة',
+            data: cairoExpenses,
+            backgroundColor: '#e74c3c',
+            borderColor: '#c0392b',
+            borderWidth: 1
+          },
+          {
+            label: 'رواتب القاهرة',
+            data: cairoSalaries,
+            backgroundColor: '#f39c12',
+            borderColor: '#e67e22',
+            borderWidth: 1
+          }
+        ];
+        chartTitle = 'مقارنة شهرية شاملة بين الفروع والتصنيفات (بالريال السعودي)';
+      } else if (currentFilter === 'مصروفات') {
+        const riyadhData = months.map(month => monthlyData[month].riyadh.expenses);
+        const cairoData = months.map(month => monthlyData[month].cairo.expenses);
+        
+        datasets = [
+          {
+            label: 'مصروفات الرياض',
+            data: riyadhData,
+            backgroundColor: '#3498db',
+            borderColor: '#2980b9',
+            borderWidth: 1
+          },
+          {
+            label: 'مصروفات القاهرة',
+            data: cairoData,
+            backgroundColor: '#e74c3c',
+            borderColor: '#c0392b',
+            borderWidth: 1
+          }
+        ];
+        chartTitle = 'مقارنة المصروفات الشهرية بين الفروع (بالريال السعودي)';
+      } else if (currentFilter === 'رواتب') {
+        const riyadhData = months.map(month => monthlyData[month].riyadh.salaries);
+        const cairoData = months.map(month => monthlyData[month].cairo.salaries);
+        
+        datasets = [
+          {
+            label: 'رواتب الرياض',
+            data: riyadhData,
+            backgroundColor: '#27ae60',
+            borderColor: '#229954',
+            borderWidth: 1
+          },
+          {
+            label: 'رواتب القاهرة',
+            data: cairoData,
+            backgroundColor: '#f39c12',
+            borderColor: '#e67e22',
+            borderWidth: 1
+          }
+        ];
+        chartTitle = 'مقارنة الرواتب الشهرية بين الفروع (بالريال السعودي)';
+      }
+      
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: months.map(formatMonth),
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: {
+              display: true,
+              text: chartTitle,
+              font: { size: 16 }
+            },
+            legend: {
+              display: true,
+              position: 'top'
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return value.toLocaleString('ar-SA') + ' ريال';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // PDF Export functionality
+    document.getElementById('pdfBtn').onclick = async () => {
+      if (data.length === 0) {
+        showMessage('لا توجد بيانات للتصدير', 'error');
+        return;
+      }
+      
+      showMessage('جاري إنشاء التقرير...', 'success');
+      
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        
+        // Add company header
+        pdf.setFontSize(14);
+        pdf.text('شركة الرنين الرقمي لتقنية المعلومات', 105, 15, { align: 'center' });
+        
+        // Add title
+        pdf.setFontSize(16);
+        pdf.text('تقرير المصروفات والرواتب', 105, 25, { align: 'center' });
+        
+        // Add developer info
+        pdf.setFontSize(8);
+        pdf.text('تطوير: ENG Ahmed SAlEEM', 105, 32, { align: 'center' });
+        
+        // Add date
+        pdf.setFontSize(10);
+        pdf.text(`تاريخ التقرير: ${new Date().toLocaleDateString('ar-SA')}`, 20, 40);
+        
+        let yPosition = 55;
+        
+        // Add summary data
+        pdf.setFontSize(12);
+        pdf.text('ملخص البيانات:', 20, yPosition);
+        yPosition += 10;
+        
+        // Calculate and add totals
+        let totals = { riyadh: 0, cairo: 0 };
+        data.forEach(record => {
+          const branchKey = record.branch === 'الرياض' ? 'riyadh' : 'cairo';
+          const amountInSAR = record.currency === 'SAR' ? record.amount : record.amount * exchangeRate;
+          totals[branchKey] += amountInSAR;
+        });
+        
+        pdf.setFontSize(10);
+        pdf.text(`إجمالي الرياض: ${totals.riyadh.toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال`, 20, yPosition);
+        yPosition += 7;
+        pdf.text(`إجمالي القاهرة: ${totals.cairo.toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال`, 20, yPosition);
+        yPosition += 7;
+        pdf.text(`الإجمالي العام: ${(totals.riyadh + totals.cairo).toLocaleString('ar-SA', {minimumFractionDigits: 2})} ريال`, 20, yPosition);
+        
+        pdf.save('تقرير-المصروفات-والرواتب.pdf');
+        showMessage('تم تصدير التقرير بنجاح', 'success');
+      } catch (error) {
+        showMessage('حدث خطأ في التصدير', 'error');
+      }
+    };
+
+    // Element SDK Integration
+    async function onConfigChange(config) {
+      const systemTitle = document.getElementById('systemTitle');
+      const riyadhOption = document.getElementById('riyadhOption');
+      const cairoOption = document.getElementById('cairoOption');
+      
+      systemTitle.textContent = config.system_title || defaultConfig.system_title;
+      riyadhOption.textContent = config.riyadh_branch || defaultConfig.riyadh_branch;
+      riyadhOption.value = config.riyadh_branch || defaultConfig.riyadh_branch;
+      cairoOption.textContent = config.cairo_branch || defaultConfig.cairo_branch;
+      cairoOption.value = config.cairo_branch || defaultConfig.cairo_branch;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["system_title", config.system_title || defaultConfig.system_title],
+        ["riyadh_branch", config.riyadh_branch || defaultConfig.riyadh_branch],
+        ["cairo_branch", config.cairo_branch || defaultConfig.cairo_branch]
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Initial render
+    toggleSubCategory(); // Set initial sub-category options
+    render();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9969d4a9a1ce08b5',t:'MTc2MTgxNTk2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
